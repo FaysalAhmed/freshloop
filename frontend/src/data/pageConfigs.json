@@ -1,0 +1,131 @@
+{
+  "new_customer": {
+    "page": "home",
+    "audience": "new_customer",
+    "sections": [
+      {
+        "id": "welcome-banner",
+        "type": "banner",
+        "badge": "Welcome to FreshLoop",
+        "title": "Farm-fresh groceries delivered to your door",
+        "subtitle": "Explore seasonal harvests, artisan bakes, and weekly introductory savings.",
+        "cta_label": "Explore fresh produce",
+        "cta_category": "produce"
+      },
+      {
+        "id": "new-categories",
+        "type": "category_navigation",
+        "title": "Shop by aisle",
+        "subtitle": "Jump straight to what you need today",
+        "categories": [
+          { "id": "produce", "label": "Produce" },
+          { "id": "dairy", "label": "Dairy & Eggs" },
+          { "id": "bakery", "label": "Bakery" },
+          { "id": "pantry", "label": "Pantry" },
+          { "id": "meals", "label": "Quick Meals" },
+          { "id": "snacks_drinks", "label": "Snacks & Drinks" }
+        ]
+      },
+      {
+        "id": "starter-essentials",
+        "type": "recommended",
+        "title": "Popular Starter Essentials",
+        "subtitle": "Everyday favourites first-time shoppers add first",
+        "product_ids": ["milk-01", "bread-01", "eggs-01", "apple-01"]
+      },
+      {
+        "id": "produce-bakery-picks",
+        "type": "product_collection",
+        "title": "Fresh Produce & Bakery Picks",
+        "subtitle": "Harvested and baked this morning",
+        "product_ids": ["banana-01", "spinach-01", "croissant-01", "yogurt-01"]
+      }
+    ]
+  },
+  "frequent_shopper": {
+    "page": "home",
+    "audience": "frequent_shopper",
+    "sections": [
+      {
+        "id": "loyalty-banner",
+        "type": "banner",
+        "badge": "Weekly Restock",
+        "title": "Welcome back — your weekly staples are ready",
+        "subtitle": "Save up to 20% on pantry essentials and morning favourites.",
+        "cta_label": "Browse pantry deals",
+        "cta_category": "pantry"
+      },
+      {
+        "id": "repeat-staples",
+        "type": "recently_ordered",
+        "title": "Recently Ordered & Staples",
+        "subtitle": "One-tap restock from your usual weekly shop",
+        "product_ids": ["milk-01", "eggs-01", "bread-01", "spinach-01"]
+      },
+      {
+        "id": "frequent-categories",
+        "type": "category_navigation",
+        "title": "Quick aisles",
+        "subtitle": "Filter the catalog by department",
+        "categories": [
+          { "id": "dairy", "label": "Dairy & Eggs" },
+          { "id": "pantry", "label": "Pantry" },
+          { "id": "produce", "label": "Produce" },
+          { "id": "bakery", "label": "Bakery" },
+          { "id": "meals", "label": "Quick Meals" },
+          { "id": "snacks_drinks", "label": "Snacks & Drinks" }
+        ]
+      },
+      {
+        "id": "pantry-bulk-savers",
+        "type": "product_collection",
+        "title": "Pantry & Bulk Savers",
+        "subtitle": "Long-life kitchen foundations at member value",
+        "product_ids": ["olive-oil-01", "pasta-01", "oats-01", "yogurt-01"]
+      }
+    ]
+  },
+  "student": {
+    "page": "home",
+    "audience": "student",
+    "sections": [
+      {
+        "id": "student-banner",
+        "type": "banner",
+        "badge": "Student Value",
+        "title": "Fresh groceries that fit a student budget",
+        "subtitle": "Quick-prep dinners, grab-and-go breakfasts, and study fuel on offer.",
+        "cta_label": "Shop quick meals",
+        "cta_category": "meals"
+      },
+      {
+        "id": "student-categories",
+        "type": "category_navigation",
+        "title": "Browse by vibe",
+        "subtitle": "Pick an aisle to filter below",
+        "categories": [
+          { "id": "meals", "label": "Quick Meals" },
+          { "id": "snacks_drinks", "label": "Snacks & Drinks" },
+          { "id": "pantry", "label": "Pantry" },
+          { "id": "bakery", "label": "Bakery" },
+          { "id": "produce", "label": "Produce" },
+          { "id": "dairy", "label": "Dairy & Eggs" }
+        ]
+      },
+      {
+        "id": "student-budget-picks",
+        "type": "recommended",
+        "title": "Recommended Budget Picks",
+        "subtitle": "High-value staples and offers under €4",
+        "product_ids": ["ramen-01", "pasta-01", "oats-01", "banana-01"]
+      },
+      {
+        "id": "student-meals-snacks",
+        "type": "product_collection",
+        "title": "10-Minute Meals & Study Snacks",
+        "subtitle": "Minimal prep, maximum energy",
+        "product_ids": ["pesto-pasta-01", "cold-brew-01", "yogurt-01", "trail-mix-01"]
+      }
+    ]
+  }
+}

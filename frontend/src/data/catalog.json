@@ -1,0 +1,169 @@
+{
+  "currency": "EUR",
+  "products": [
+    {
+      "id": "milk-01",
+      "name": "Organic Whole Milk",
+      "category": "dairy",
+      "price_cents": 185,
+      "unit": "1 L",
+      "stock_status": "in_stock",
+      "artwork_key": "milk"
+    },
+    {
+      "id": "bread-01",
+      "name": "Sourdough Country Loaf",
+      "category": "bakery",
+      "price_cents": 340,
+      "unit": "750 g",
+      "stock_status": "in_stock",
+      "artwork_key": "bread",
+      "offer": {
+        "label": "Save 19%",
+        "discounted_price_cents": 275
+      }
+    },
+    {
+      "id": "apple-01",
+      "name": "Honeycrisp Apples",
+      "category": "produce",
+      "price_cents": 320,
+      "unit": "1 kg bag",
+      "stock_status": "in_stock",
+      "artwork_key": "apple",
+      "offer": {
+        "label": "Weekly Pick",
+        "discounted_price_cents": 250
+      }
+    },
+    {
+      "id": "banana-01",
+      "name": "Fairtrade Bananas",
+      "category": "produce",
+      "price_cents": 165,
+      "unit": "6 pack",
+      "stock_status": "in_stock",
+      "artwork_key": "banana"
+    },
+    {
+      "id": "spinach-01",
+      "name": "Baby Spinach Leaves",
+      "category": "produce",
+      "price_cents": 210,
+      "unit": "250 g",
+      "stock_status": "in_stock",
+      "artwork_key": "spinach"
+    },
+    {
+      "id": "avocado-01",
+      "name": "Ripe Hass Avocados",
+      "category": "produce",
+      "price_cents": 295,
+      "unit": "2 pack",
+      "stock_status": "out_of_stock",
+      "artwork_key": "avocado"
+    },
+    {
+      "id": "eggs-01",
+      "name": "Free-Range Large Eggs",
+      "category": "dairy",
+      "price_cents": 360,
+      "unit": "10 pack",
+      "stock_status": "in_stock",
+      "artwork_key": "eggs"
+    },
+    {
+      "id": "yogurt-01",
+      "name": "Greek Style Natural Yogurt",
+      "category": "dairy",
+      "price_cents": 230,
+      "unit": "500 g",
+      "stock_status": "in_stock",
+      "artwork_key": "yogurt",
+      "offer": {
+        "label": "20% Off",
+        "discounted_price_cents": 185
+      }
+    },
+    {
+      "id": "croissant-01",
+      "name": "All-Butter Croissants",
+      "category": "bakery",
+      "price_cents": 280,
+      "unit": "4 pack",
+      "stock_status": "in_stock",
+      "artwork_key": "croissant"
+    },
+    {
+      "id": "pasta-01",
+      "name": "Bronze-Die Penne Rigate",
+      "category": "pantry",
+      "price_cents": 145,
+      "unit": "500 g",
+      "stock_status": "in_stock",
+      "artwork_key": "pasta"
+    },
+    {
+      "id": "olive-oil-01",
+      "name": "Extra Virgin Olive Oil",
+      "category": "pantry",
+      "price_cents": 890,
+      "unit": "750 ml",
+      "stock_status": "in_stock",
+      "artwork_key": "olive-oil",
+      "offer": {
+        "label": "Pantry Deal",
+        "discounted_price_cents": 740
+      }
+    },
+    {
+      "id": "oats-01",
+      "name": "Rolled Porridge Oats",
+      "category": "pantry",
+      "price_cents": 195,
+      "unit": "1 kg",
+      "stock_status": "in_stock",
+      "artwork_key": "oats"
+    },
+    {
+      "id": "ramen-01",
+      "name": "Miso Ramen Noodle Kit",
+      "category": "meals",
+      "price_cents": 450,
+      "unit": "2 servings",
+      "stock_status": "in_stock",
+      "artwork_key": "ramen",
+      "offer": {
+        "label": "Student Saver",
+        "discounted_price_cents": 350
+      }
+    },
+    {
+      "id": "pesto-pasta-01",
+      "name": "Fresh Basil Pesto Bowl",
+      "category": "meals",
+      "price_cents": 495,
+      "unit": "400 g",
+      "stock_status": "in_stock",
+      "artwork_key": "meal-bowl"
+    },
+    {
+      "id": "cold-brew-01",
+      "name": "Oat Milk Iced Coffee",
+      "category": "snacks_drinks",
+      "price_cents": 240,
+      "unit": "330 ml",
+      "stock_status": "in_stock",
+      "artwork_key": "coffee"
+    },
+    {
+      "id": "trail-mix-01",
+      "name": "Roasted Nut & Berry Mix",
+      "category": "snacks_drinks",
+      "price_cents": 420,
+      "unit": "300 g",
+      "stock_status": "out_of_stock",
+      "artwork_key": "trail-mix"
+    }
+  ]
+}
