@@ -37,14 +37,16 @@ This root guide gives high-level context and non-negotiable guardrails for codin
 ## 3. Git Workflow Summary
 
 - Keep the primary workspace (`E:\Projects\freshloop`) on `main` as a clean integration base; perform feature, fix, docs, and chore work in linked worktrees under `.worktrees/<branch-slug>` using [`scripts/worktree.ps1`](./scripts/worktree.ps1) (see [`git-worktree-workflow.md`](./doc/development/git-worktree-workflow.md)).
-- **Branch naming:** `<type>/<scope>` (`feat/`, `fix/`, `docs/`, `chore/`), one branch per worktree.
+- **GitHub issue workflow:** For every GitHub issue, create a dedicated linked worktree and branch from `main` via `.\scripts\worktree.ps1 new <type>/issue-<number>-<slug>` (e.g. `feat/issue-4-go-backend`) and perform all work inside `.worktrees/<branch-slug>`. Once verified, commit on that issue branch, push to `origin`, and open a Pull Request targeting `main` (linking `Closes #<number>` via `gh pr create --base main`).
+- **Pull Request descriptions:** Every PR must include a clear, structured description containing a concise summary of changes, the linked issue (`Closes #<number>`), verification/test commands run and their results, and any notable trade-offs, UI/behavior notes, or follow-ups for the reviewer.
+- **Branch naming:** `<type>/<scope>` or `<type>/issue-<number>-<slug>` (`feat/`, `fix/`, `docs/`, `chore/`), one branch per worktree.
 - **Never commit `.worktrees/` or `.env*` files.**
 
 ---
 
 ## 4. Hard Constraints & Agent Maintenance Rules
 
-- **No automatic commits or merges:** Never run `git commit` or `git merge` automatically. Leave all changes uncommitted so the user can review the code first, and only commit or merge when explicitly asked.
+- **No automatic merges (and no automatic commits outside issue PRs):** Never merge PRs or merge branches into `main` automatically—always leave PRs open for user review and merge. For ad-hoc edits not tied to a GitHub issue, leave changes uncommitted for review unless explicitly asked to commit; for GitHub issue worktrees, commit, push the issue branch, and open a PR against `main`.
 - **Update documents after each chat:** At the end of every chat/task that changes code, behavior, UX, tooling, or decisions, update affected documentation (`README.md`, `AGENTS.md`, scoped guides, `doc/planning/task-list.md`, `doc/planning/prd.md`, and relevant ADRs under `doc/architecture/adrs/`) so docs stay in sync with the codebase.
 - **Verify before finishing:** Run all relevant build, typecheck, lint, and test checks defined in [`testing-guide.md`](./doc/development/testing-guide.md).
 - **Out of scope & hard limits:**

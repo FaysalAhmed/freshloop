@@ -78,12 +78,12 @@ git worktree prune -v
 
 ## 3. Branch Naming Conventions
 
-Use short, descriptive `<type>/<scope>` branch names:
+Use short, descriptive `<type>/<scope>` or `<type>/issue-<number>-<slug>` branch names (linking GitHub issues with `issue-<number>`):
 
-- `feat/<scope>` — New capabilities (e.g., `feat/storefront`, `feat/catalog`, `feat/basket`, `feat/checkout`)
-- `fix/<scope>` — Bug fixes (e.g., `fix/basket-subtotal`, `fix/empty-state`)
-- `docs/<scope>` — Documentation updates (e.g., `docs/architecture`, `docs/readme`)
-- `chore/<scope>` — Tooling, config, and test infrastructure (e.g., `chore/vite-setup`)
+- `feat/<scope>` — New capabilities (e.g., `feat/storefront`, `feat/issue-4-go-backend`)
+- `fix/<scope>` — Bug fixes (e.g., `fix/basket-subtotal`, `fix/issue-1-a11y-audit`)
+- `docs/<scope>` — Documentation updates (e.g., `docs/architecture`, `docs/issue-3-adr-0002`)
+- `chore/<scope>` — Tooling, config, and test infrastructure (e.g., `chore/vite-setup`, `chore/issue-2-podman`)
 
 ---
 
@@ -99,16 +99,29 @@ Use short, descriptive `<type>/<scope>` branch names:
    npm install
    ```
    If `.env.local` exists at the primary repository root, `worktree.ps1 new` copies it automatically into the new worktree.
-3. **Commit work inside the linked worktree** on its feature branch while `main` in the root remains untouched.
-4. **Integrate back into `main`** from the primary repository root:
+3. **Commit work inside the linked worktree** on its issue/feature branch while `main` in the root remains untouched.
+4. **Push and open a Pull Request against `main`** from inside the worktree once all checks pass, including a structured description (summary of changes, verification commands & results, trade-offs/notes, and `Closes #<number>`):
+   ```powershell
+   git push -u origin feat/issue-4-go-backend
+   @'
+   ## Summary
+   - Concise overview of changes
+
+   ## Verification
+   - Command(s) run and observed results
+
+   ## Notes / Trade-offs
+   - Any notable decisions or follow-ups
+
+   Closes #4
+   '@ | gh pr create --base main --title "feat(backend): scaffold Go service and migrations" --body-file -
+   ```
+   Leave the PR open for user review and merge on GitHub (do not auto-merge into `main`).
+5. **Clean up** after the PR is merged into `main`:
    ```powershell
    Set-Location E:\Projects\freshloop
-   git merge --no-ff feat/catalog
-   ```
-   *(Or rebase the feature branch onto `main` before merging, depending on your preferred history.)*
-5. **Clean up** once merged:
-   ```powershell
-   .\scripts\worktree.ps1 remove feat/catalog -DeleteBranch
+   git pull origin main
+   .\scripts\worktree.ps1 remove feat/issue-4-go-backend -DeleteBranch
    ```
 
 ---
