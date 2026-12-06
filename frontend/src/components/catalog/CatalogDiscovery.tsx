@@ -49,9 +49,9 @@ export function CatalogDiscovery({
     >
       <div className={styles.headingRow}>
         <div>
-          <h2 id="catalog-heading" className={styles.heading}>
+          <h1 id="catalog-heading" className={styles.heading}>
             Browse all groceries
-          </h2>
+          </h1>
           <p className={styles.subheading}>
             Search, filter by aisle or stock, and sort by name or price.
           </p>

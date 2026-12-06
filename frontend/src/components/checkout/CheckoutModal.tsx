@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { BasketSummary } from '../../domain/basket';
 import {
   validateBasketForCheckout,
@@ -6,6 +6,7 @@ import {
 } from '../../domain/checkout';
 import { formatCurrency } from '../../domain/money';
 import { AUDIENCE_OPTIONS, type AudienceContext } from '../../domain/storefront';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { StatusBanner } from '../common/StatusBanner';
 import styles from './CheckoutModal.module.css';
 
@@ -26,6 +27,9 @@ export function CheckoutModal({
   onOrderConfirmed,
   onClose,
 }: CheckoutModalProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(isOpen, dialogRef);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<OrderConfirmation | null>(
@@ -94,6 +98,8 @@ export function CheckoutModal({
       }}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className={styles.dialog}
         role="dialog"
         aria-modal="true"

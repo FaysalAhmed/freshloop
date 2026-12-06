@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type { BasketSummary } from '../../domain/basket';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { BasketPanel } from './BasketPanel';
 import styles from './BasketDrawer.module.css';
 
@@ -22,6 +23,9 @@ export function BasketDrawer({
   onRemove,
   onCheckout,
 }: BasketDrawerProps) {
+  const drawerRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(isOpen, drawerRef);
+
   useEffect(() => {
     if (!isOpen) {
       return;
@@ -51,6 +55,9 @@ export function BasketDrawer({
       }}
     >
       <div
+        id="basket-sidebar"
+        ref={drawerRef}
+        tabIndex={-1}
         className={styles.drawer}
         role="dialog"
         aria-modal="true"

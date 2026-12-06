@@ -26,6 +26,24 @@ Run inside `frontend/`:
 | `npm run build` | Typecheck and produce CSP-hardened production bundle in `dist/` |
 | `npm run preview` | Preview the production build locally |
 
+### Running with Podman Compose
+
+Run from the repository root (`compose.yaml`):
+
+```powershell
+# Start Podman machine on Windows/macOS (if not already running)
+podman machine start
+
+# Production-like rootless Nginx build on http://localhost:8080
+podman compose up --build
+
+# Hot-reload Vite dev server on http://localhost:5173
+podman compose --profile dev up frontend-dev
+
+# Stop containers
+podman compose down
+```
+
 ---
 
 ## Architecture Overview
@@ -36,13 +54,13 @@ frontend/src/
 ├── data/          # Static catalog (16 products) & audience page configs
 ├── domain/        # Normalized UI models, pure basket reducer, filter/sort & money math
 ├── services/      # StorefrontService (static async adapter) & resilient localStorage persistence
-├── hooks/         # Non-blocking data loading (AbortController) & basket state hooks
+├── hooks/         # Non-blocking data loading (AbortController), basket state, and modal focus trap
 ├── components/
 │   ├── common/    # Inline SVG ProductIllustration, QuantityStepper, StatusBanner
-│   ├── layout/    # Sticky Header with compact audience context switcher
+│   ├── layout/    # Sticky Header with primary Home / Browse groceries menu and basket sidebar trigger
 │   ├── storefront/# Server-driven SectionRenderer, PromoBanner, CategoryNav, ProductShelf, ProductCard
-│   ├── catalog/   # Search, category, stock availability, and sort discovery grid
-│   ├── basket/    # BasketPanel, MobileBasketBar, accessible BasketDrawer
+│   ├── catalog/   # Dedicated Browse groceries view (`?view=catalog`) with search, filter, and sort
+│   ├── basket/    # Slide-over BasketDrawer sidebar, BasketPanel, and MobileBasketBar
 │   └── checkout/  # Accessible CheckoutModal (summary validation & order confirmation)
 └── styles/        # Design tokens & global base styles
 ```
@@ -58,26 +76,26 @@ Key architectural boundaries:
 
 Each audience configuration (`src/data/pageConfigs.json`) defines `page`, `audience`, and an ordered `sections` array. `SectionRenderer` renders sections in the exact order provided:
 
-- `banner`: Promotional hero banner with optional category deep-link CTA.
-- `category_navigation`: Accessible aisle pills that filter `#catalog` and scroll smoothly.
+- `banner`: Promotional hero banner with optional category deep-link CTA into the `Browse groceries` view.
+- `category_navigation`: Accessible aisle pills that apply the chosen category and navigate to `Browse groceries` (`?view=catalog`).
 - `recommended` / `recently_ordered` / `product_collection`: Curated product shelves resolved against the catalog.
 
 **Resilience:**
 - Unrecognized section `type` values map to `type: 'unknown'` and are safely skipped without crashing sibling sections.
 - Missing or invalid `product_ids` inside a collection are ignored gracefully; empty shelves are omitted.
-- Non-blocking loading and error banners (with retry) keep the header, context switcher, and restored basket interactive.
+- Non-blocking loading and error banners (with retry) keep the header navigation and restored basket interactive.
 
 ---
 
 ## Personalization Approach
 
-Three audience contexts are supported out of the box and selectable from the header (`?audience=`):
+Three audience contexts are supported out of the box via the `?audience=<context>` URL query parameter (keeping the header clean with no context dropdown):
 
 1. `new_customer` — Welcome banner, aisle navigation, starter essentials, and fresh produce/bakery picks.
 2. `frequent_shopper` — Weekly restock banner, **Recently Ordered & Staples** prioritized above aisle navigation, and pantry/bulk savers.
 3. `student` — Budget value banner, aisle navigation, under-€4 budget picks, and quick meals/study snacks.
 
-Switching contexts updates storefront sections immediately while **preserving the shopper's basket**. In production, the header selector can be removed in favor of server-side audience resolution from an authenticated session, customer segment cookie, or edge personalization header without changing storefront rendering components.
+Changing the audience context updates storefront sections immediately while **preserving the shopper's basket** across contexts and between `Home` and `Browse groceries` views. In production, the query parameter can be replaced by server-side audience resolution from an authenticated session, customer segment cookie, or edge personalization header without changing storefront rendering components.
 
 ---
 

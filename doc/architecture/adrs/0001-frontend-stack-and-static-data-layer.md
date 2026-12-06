@@ -36,9 +36,10 @@ For the initial storefront milestone, the application runs purely on the client 
    - Keep raw server-shaped JSON contracts in `src/contracts/` (`snake_case` DTOs) separate from normalized UI domain types in `src/domain/` (`camelCase`).
    - Isolate data fetching and checkout simulation behind the `StorefrontService` interface (`src/services/storefrontService.ts`), so swapping the static JSON implementation for HTTP `fetch` calls to a Go backend requires no changes to React components or domain reducers.
 
-6. **Static Persistence & Client-Selectable Audience Context**
+6. **Static Persistence, Slide-Over Cart Sidebar & URL-Based Audience Context**
    - Persist basket line items (`productId`, `quantity`) under `freshloop.basket.v1` in `localStorage` (`src/services/basketStorage.ts`), validating schema on read and recovering safely from corrupted or invalid entries.
-   - Support switching between `new_customer`, `frequent_shopper`, and `student` via the header selector (synced to `?audience=`), preserving basket state across switches.
+   - Keep the basket hidden by default across all viewports and open it on demand as a right-hand slide-over sidebar (`BasketDrawer`, paired with a sticky mobile summary bar below `1024px`), with `Home` and `Browse groceries` (`?view=catalog`) separated in primary navigation.
+   - Resolve `new_customer`, `frequent_shopper`, and `student` audience contexts via the `?audience=` URL query parameter (with no header dropdown), preserving basket state across contexts and views.
 
 ## Consequences
 

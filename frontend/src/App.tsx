@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
 import { BasketDrawer } from './components/basket/BasketDrawer';
-import { BasketPanel } from './components/basket/BasketPanel';
 import { MobileBasketBar } from './components/basket/MobileBasketBar';
 import { CatalogDiscovery } from './components/catalog/CatalogDiscovery';
 import { CheckoutModal } from './components/checkout/CheckoutModal';
@@ -13,7 +12,11 @@ import {
   type ProductCategory,
   type ProductFilterState,
 } from './domain/catalog';
-import { isAudienceContext, type AudienceContext } from './domain/storefront';
+import {
+  isAudienceContext,
+  type AudienceContext,
+  type StorefrontView,
+} from './domain/storefront';
 import { useBasket } from './hooks/useBasket';
 import { useStorefrontData } from './hooks/useStorefrontData';
 import {
@@ -25,6 +28,7 @@ import styles from './App.module.css';
 interface AppProps {
   service?: StorefrontService;
   initialAudience?: AudienceContext;
+  initialView?: StorefrontView;
 }
 
 function readInitialAudience(fallback?: AudienceContext): AudienceContext {
@@ -40,13 +44,30 @@ function readInitialAudience(fallback?: AudienceContext): AudienceContext {
   return 'new_customer';
 }
 
-function syncAudienceQueryParam(audience: AudienceContext): void {
+function readInitialView(fallback?: StorefrontView): StorefrontView {
+  if (fallback) {
+    return fallback;
+  }
+  if (typeof window !== 'undefined') {
+    const param = new URLSearchParams(window.location.search).get('view');
+    if (param === 'catalog' || param === 'home') {
+      return param;
+    }
+  }
+  return 'home';
+}
+
+function syncViewQueryParam(view: StorefrontView): void {
   if (typeof window === 'undefined') {
     return;
   }
   try {
     const url = new URL(window.location.href);
-    url.searchParams.set('audience', audience);
+    if (view === 'catalog') {
+      url.searchParams.set('view', 'catalog');
+    } else {
+      url.searchParams.delete('view');
+    }
     window.history.replaceState(null, '', url.toString());
   } catch {
     // Ignore history API restrictions cleanly.
@@ -56,9 +77,13 @@ function syncAudienceQueryParam(audience: AudienceContext): void {
 export function App({
   service = defaultStorefrontService,
   initialAudience,
+  initialView,
 }: AppProps) {
-  const [audience, setAudience] = useState<AudienceContext>(() =>
+  const [audience] = useState<AudienceContext>(() =>
     readInitialAudience(initialAudience),
+  );
+  const [activeView, setActiveView] = useState<StorefrontView>(() =>
+    readInitialView(initialView),
   );
   const [filters, setFilters] = useState<ProductFilterState>(
     DEFAULT_FILTER_STATE,
@@ -95,27 +120,29 @@ export function App({
     [catalog, filters],
   );
 
-  const handleAudienceChange = useCallback((nextAudience: AudienceContext) => {
-    setAudience(nextAudience);
-    syncAudienceQueryParam(nextAudience);
+  const scrollToTopOfMain = useCallback(() => {
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }, []);
 
-  const scrollToCatalog = useCallback(() => {
-    if (typeof document === 'undefined') {
-      return;
-    }
-    const el = document.getElementById('catalog');
-    if (el && typeof el.scrollIntoView === 'function') {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }, []);
+  const handleViewChange = useCallback(
+    (nextView: StorefrontView) => {
+      setActiveView(nextView);
+      syncViewQueryParam(nextView);
+      scrollToTopOfMain();
+    },
+    [scrollToTopOfMain],
+  );
 
   const handleSelectCategoryFromNav = useCallback(
     (category: ProductCategory | 'all') => {
       setFilters((prev) => ({ ...prev, category }));
-      scrollToCatalog();
+      setActiveView('catalog');
+      syncViewQueryParam('catalog');
+      scrollToTopOfMain();
     },
-    [scrollToCatalog],
+    [scrollToTopOfMain],
   );
 
   const handleBannerAction = useCallback(
@@ -123,9 +150,11 @@ export function App({
       if (category) {
         setFilters((prev) => ({ ...prev, category }));
       }
-      scrollToCatalog();
+      setActiveView('catalog');
+      syncViewQueryParam('catalog');
+      scrollToTopOfMain();
     },
-    [scrollToCatalog],
+    [scrollToTopOfMain],
   );
 
   const handleResetFilters = useCallback(() => {
@@ -154,15 +183,16 @@ export function App({
       </a>
 
       <Header
-        audience={audience}
-        onAudienceChange={handleAudienceChange}
+        activeView={activeView}
+        onViewChange={handleViewChange}
         basketCount={summary.totalQuantity}
         basketSubtotalCents={summary.subtotalCents}
+        isBasketOpen={isBasketDrawerOpen}
         onOpenBasket={() => setIsBasketDrawerOpen(true)}
       />
 
       <div className={styles.workspace}>
-        <main id="main-content" className={styles.main}>
+        <main id="main-content" className={styles.main} tabIndex={-1}>
           {recoveredNotice && (
             <StatusBanner
               variant="warning"
@@ -172,70 +202,75 @@ export function App({
             />
           )}
 
-          {configError && (
-            <StatusBanner
-              variant="error"
-              message={configError}
-              actionLabel="Retry"
-              onAction={retryConfig}
-            />
+          {activeView === 'home' && (
+            <>
+              {configError && (
+                <StatusBanner
+                  variant="error"
+                  message={configError}
+                  actionLabel="Retry"
+                  onAction={retryConfig}
+                />
+              )}
+
+              {catalogError && (
+                <StatusBanner
+                  variant="error"
+                  message={catalogError}
+                  actionLabel="Retry"
+                  onAction={retryCatalog}
+                />
+              )}
+
+              {isLoadingConfig && !pageConfig && (
+                <StatusBanner
+                  variant="info"
+                  message="Loading personalized storefront sections..."
+                />
+              )}
+
+              {pageConfig && (
+                <SectionRenderer
+                  sections={pageConfig.sections}
+                  catalogById={catalogById}
+                  activeCategory={filters.category}
+                  onSelectCategory={handleSelectCategoryFromNav}
+                  onBannerAction={handleBannerAction}
+                  getQuantity={getQuantity}
+                  onAdd={addItem}
+                  onIncrement={incrementItem}
+                  onDecrement={decrementItem}
+                />
+              )}
+            </>
           )}
 
-          {isLoadingConfig && !pageConfig && (
-            <StatusBanner
-              variant="info"
-              message="Loading personalized storefront sections..."
-            />
-          )}
-
-          {pageConfig && (
-            <SectionRenderer
-              sections={pageConfig.sections}
-              catalogById={catalogById}
-              activeCategory={filters.category}
-              onSelectCategory={handleSelectCategoryFromNav}
-              onBannerAction={handleBannerAction}
-              getQuantity={getQuantity}
-              onAdd={addItem}
-              onIncrement={incrementItem}
-              onDecrement={decrementItem}
-            />
-          )}
-
-          {catalogError ? (
-            <StatusBanner
-              variant="error"
-              message={catalogError}
-              actionLabel="Retry"
-              onAction={retryCatalog}
-            />
-          ) : (
-            <CatalogDiscovery
-              totalProductCount={catalog.length}
-              filteredProducts={filteredProducts}
-              filters={filters}
-              onFiltersChange={setFilters}
-              onResetFilters={handleResetFilters}
-              getQuantity={getQuantity}
-              onAdd={addItem}
-              onIncrement={incrementItem}
-              onDecrement={decrementItem}
-              isLoading={isLoadingCatalog}
-            />
+          {activeView === 'catalog' && (
+            <>
+              {catalogError ? (
+                <StatusBanner
+                  variant="error"
+                  message={catalogError}
+                  actionLabel="Retry"
+                  onAction={retryCatalog}
+                />
+              ) : (
+                <CatalogDiscovery
+                  totalProductCount={catalog.length}
+                  filteredProducts={filteredProducts}
+                  filters={filters}
+                  onFiltersChange={setFilters}
+                  onResetFilters={handleResetFilters}
+                  getQuantity={getQuantity}
+                  onAdd={addItem}
+                  onIncrement={incrementItem}
+                  onDecrement={decrementItem}
+                  isLoading={isLoadingCatalog}
+                />
+              )}
+            </>
           )}
         </main>
-
-        <aside className={styles.desktopBasket} aria-label="Shopping basket">
-          <div className={styles.stickyBasket}>
-            <BasketPanel
-              summary={summary}
-              onIncrement={incrementItem}
-              onDecrement={decrementItem}
-              onRemove={removeItem}
-              onCheckout={handleOpenCheckout}
-            />
-          </div>
-        </aside>
       </div>
 
       <footer className={styles.footer}>

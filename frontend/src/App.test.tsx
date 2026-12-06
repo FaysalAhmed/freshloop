@@ -17,61 +17,109 @@ describe('FreshLoop Storefront integration', () => {
     window.history.replaceState(null, '', '/');
   });
 
-  it('switches personalization contexts while preserving basket state', async () => {
+  it('personalizes by URL audience while hiding context dropdown and preserving basket across views', async () => {
     const user = userEvent.setup();
     const service = createStaticStorefrontService({ delayMs: 0 });
 
-    render(<App service={service} />);
+    const { unmount } = render(<App service={service} />);
 
-    // Default context: new_customer
+    // Default context: new_customer on Home view
     expect(
       await screen.findByRole('heading', {
         name: /Farm-fresh groceries delivered to your door/i,
       }),
     ).toBeInTheDocument();
 
-    // Add item from catalog
+    // Context dropdown is removed from the header
+    expect(screen.queryByLabelText('Context')).not.toBeInTheDocument();
+
+    // Browse all groceries lives on its own menu view, not on Home
+    expect(
+      screen.queryByRole('heading', { name: 'Browse all groceries' }),
+    ).not.toBeInTheDocument();
+    const homeNavBtn = screen.getByRole('button', { name: 'Home' });
+    const browseNavBtn = screen.getByRole('button', {
+      name: 'Browse groceries',
+    });
+    expect(homeNavBtn).toHaveAttribute('aria-current', 'page');
+    expect(browseNavBtn).not.toHaveAttribute('aria-current');
+
+    // Basket is hidden by default (no inline sidebar or open dialog)
+    expect(
+      screen.queryByRole('complementary', { name: 'Shopping basket' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('dialog', { name: 'Your basket' }),
+    ).not.toBeInTheDocument();
+
+    // Add item from Home shelf
     const addMilkButtons = await screen.findAllByRole('button', {
       name: 'Add Organic Whole Milk to basket',
     });
     await user.click(addMilkButtons[0]!);
 
-    expect(
-      screen.getByRole('button', {
-        name: 'Open basket, 1 item, subtotal €1.85',
-      }),
-    ).toBeInTheDocument();
+    const headerBasketTrigger = screen.getByRole('button', {
+      name: 'Open basket, 1 item, subtotal €1.85',
+    });
+    expect(headerBasketTrigger).toHaveAttribute('aria-expanded', 'false');
 
-    // Switch to student context
-    await user.selectOptions(screen.getByLabelText('Context'), 'student');
+    // Switch to Browse groceries menu view and confirm Home banner is hidden
+    await user.click(browseNavBtn);
+    expect(browseNavBtn).toHaveAttribute('aria-current', 'page');
+    expect(homeNavBtn).not.toHaveAttribute('aria-current');
+    expect(
+      screen.getByRole('heading', { name: 'Browse all groceries' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', {
+        name: /Farm-fresh groceries delivered to your door/i,
+      }),
+    ).not.toBeInTheDocument();
+
+    // Basket item remains preserved across menu view switch
+    await user.click(headerBasketTrigger);
+    expect(headerBasketTrigger).toHaveAttribute('aria-expanded', 'true');
+    const drawer = screen.getByRole('dialog', { name: 'Your basket' });
+    expect(within(drawer).getByText('Organic Whole Milk')).toBeInTheDocument();
+
+    // Route-based audience personalization loads student storefront & preserves basket
+    unmount();
+    window.history.replaceState(null, '', '/?audience=student');
+    render(<App service={service} />);
 
     expect(
       await screen.findByRole('heading', {
         name: /Fresh groceries that fit a student budget/i,
       }),
     ).toBeInTheDocument();
-
-    // Basket item remains preserved across context switch
     await user.click(screen.getByRole('button', { name: 'View basket' }));
-    const drawer = screen.getByRole('dialog', { name: 'Your basket' });
-    expect(within(drawer).getByText('Organic Whole Milk')).toBeInTheDocument();
+    const restoredDrawer = screen.getByRole('dialog', { name: 'Your basket' });
+    expect(
+      within(restoredDrawer).getByText('Organic Whole Milk'),
+    ).toBeInTheDocument();
   });
 
-  it('filters, searches, sorts, shows empty state, and resets filters', async () => {
+  it('filters, searches, sorts, shows empty state, and resets filters on Browse groceries view', async () => {
     const user = userEvent.setup();
     const service = createStaticStorefrontService({ delayMs: 0 });
 
     render(<App service={service} />);
 
+    expect(
+      await screen.findByRole('heading', {
+        name: /Farm-fresh groceries delivered to your door/i,
+      }),
+    ).toBeInTheDocument();
+
+    // Clicking a category pill on Home navigates to the Browse groceries menu view
+    await user.click(screen.getByRole('button', { name: 'Produce' }));
+
     const catalogSection = await screen.findByRole('region', {
       name: 'Browse all groceries',
     });
     expect(
-      await within(catalogSection).findByText('Showing 16 of 16 products'),
-    ).toBeInTheDocument();
-
-    // Click category pill in navigation
-    await user.click(screen.getByRole('button', { name: 'Produce' }));
+      screen.getByRole('button', { name: 'Browse groceries' }),
+    ).toHaveAttribute('aria-current', 'page');
 
     // Filter to in-stock only (excludes Ripe Hass Avocados)
     await user.click(
@@ -119,7 +167,8 @@ describe('FreshLoop Storefront integration', () => {
       }),
     ).toBeInTheDocument();
 
-    // Out-of-stock item button is disabled
+    // Open Browse groceries menu to verify out-of-stock item button is disabled
+    await user.click(screen.getByRole('button', { name: 'Browse groceries' }));
     const outOfStockBtn = await screen.findByRole('button', {
       name: 'Ripe Hass Avocados is out of stock',
     });
@@ -202,5 +251,77 @@ describe('FreshLoop Storefront integration', () => {
         name: /Farm-fresh groceries delivered to your door/i,
       }),
     ).toBeInTheDocument();
+  });
+
+  it('supports skip link focus target and keyboard focus trapping/restoration for modals', async () => {
+    const user = userEvent.setup();
+    saveBasketToStorage([{ productId: 'milk-01', quantity: 1 }]);
+    const service = createStaticStorefrontService({ delayMs: 0 });
+
+    render(<App service={service} />);
+
+    expect(
+      await screen.findByRole('heading', {
+        name: /Farm-fresh groceries delivered to your door/i,
+      }),
+    ).toBeInTheDocument();
+
+    // Skip link targets a programmatically focusable <main>
+    const skipLink = screen.getByRole('link', {
+      name: 'Skip to storefront content',
+    });
+    expect(skipLink).toHaveAttribute('href', '#main-content');
+    const mainEl = screen.getByRole('main');
+    expect(mainEl).toHaveAttribute('tabindex', '-1');
+
+    // Open BasketDrawer via keyboard trigger and verify focus moves inside & traps
+    const viewBasketBtn = screen.getByRole('button', { name: 'View basket' });
+    viewBasketBtn.focus();
+    await user.keyboard('{Enter}');
+
+    const drawer = screen.getByRole('dialog', { name: 'Your basket' });
+    const closeDrawerBtn = within(drawer).getByRole('button', {
+      name: 'Close basket',
+    });
+    expect(closeDrawerBtn).toHaveFocus();
+
+    // Shift+Tab from first element wraps to last focusable element inside drawer
+    await user.keyboard('{Shift>}{Tab}{/Shift}');
+    const checkoutBtn = within(drawer).getByRole('button', {
+      name: 'Proceed to checkout',
+    });
+    expect(checkoutBtn).toHaveFocus();
+
+    // Tab from last element wraps back to first focusable element inside drawer
+    await user.keyboard('{Tab}');
+    expect(closeDrawerBtn).toHaveFocus();
+
+    // Escape closes BasketDrawer and restores focus to View basket button
+    await user.keyboard('{Escape}');
+    expect(
+      screen.queryByRole('dialog', { name: 'Your basket' }),
+    ).not.toBeInTheDocument();
+    expect(viewBasketBtn).toHaveFocus();
+
+    // Re-open drawer, open CheckoutModal, verify focus moves into CheckoutModal, Escape closes
+    await user.keyboard('{Enter}');
+    const reopenedDrawer = screen.getByRole('dialog', { name: 'Your basket' });
+    await user.click(
+      within(reopenedDrawer).getByRole('button', {
+        name: 'Proceed to checkout',
+      }),
+    );
+
+    const checkoutDialog = screen.getByRole('dialog', {
+      name: 'Checkout summary',
+    });
+    expect(
+      within(checkoutDialog).getByRole('button', { name: 'Close checkout' }),
+    ).toHaveFocus();
+
+    await user.keyboard('{Escape}');
+    expect(
+      screen.queryByRole('dialog', { name: 'Checkout summary' }),
+    ).not.toBeInTheDocument();
   });
 });

@@ -1,6 +1,8 @@
 import type { PageConfigDto, RawSectionDto } from '../contracts/pageConfigDto';
 import { isProductCategory, type ProductCategory } from './catalog';
 
+export type StorefrontView = 'home' | 'catalog';
+
 export type AudienceContext = 'new_customer' | 'frequent_shopper' | 'student';
 
 export interface AudienceOption {

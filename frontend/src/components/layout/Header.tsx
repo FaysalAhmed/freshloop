@@ -1,26 +1,35 @@
-import { AUDIENCE_OPTIONS, type AudienceContext } from '../../domain/storefront';
+import type { StorefrontView } from '../../domain/storefront';
 import { formatCurrency } from '../../domain/money';
 import styles from './Header.module.css';
 
 interface HeaderProps {
-  audience: AudienceContext;
-  onAudienceChange: (audience: AudienceContext) => void;
+  activeView: StorefrontView;
+  onViewChange: (view: StorefrontView) => void;
   basketCount: number;
   basketSubtotalCents: number;
+  isBasketOpen: boolean;
   onOpenBasket: () => void;
 }
 
 export function Header({
-  audience,
-  onAudienceChange,
+  activeView,
+  onViewChange,
   basketCount,
   basketSubtotalCents,
+  isBasketOpen,
   onOpenBasket,
 }: HeaderProps) {
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
-        <a href="#main-content" className={styles.brand}>
+        <a
+          href="#main-content"
+          className={styles.brand}
+          onClick={(event) => {
+            event.preventDefault();
+            onViewChange('home');
+          }}
+        >
           <span className={styles.logoMark} aria-hidden="true">
             <svg viewBox="0 0 24 24" className={styles.logoSvg}>
               <path
@@ -41,31 +50,32 @@ export function Header({
           </span>
         </a>
 
-        <div className={styles.controls}>
-          <div className={styles.contextGroup}>
-            <label htmlFor="audience-select" className={styles.contextLabel}>
-              Context
-            </label>
-            <select
-              id="audience-select"
-              className={styles.contextSelect}
-              value={audience}
-              onChange={(event) =>
-                onAudienceChange(event.target.value as AudienceContext)
-              }
-            >
-              {AUDIENCE_OPTIONS.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </div>
+        <nav className={styles.primaryNav} aria-label="Primary navigation">
+          <button
+            type="button"
+            className={`${styles.navButton} ${activeView === 'home' ? styles.navButtonActive : ''}`}
+            aria-current={activeView === 'home' ? 'page' : undefined}
+            onClick={() => onViewChange('home')}
+          >
+            Home
+          </button>
+          <button
+            type="button"
+            className={`${styles.navButton} ${activeView === 'catalog' ? styles.navButtonActive : ''}`}
+            aria-current={activeView === 'catalog' ? 'page' : undefined}
+            onClick={() => onViewChange('catalog')}
+          >
+            Browse groceries
+          </button>
+        </nav>
 
+        <div className={styles.controls}>
           <button
             type="button"
             className={styles.basketButton}
             onClick={onOpenBasket}
+            aria-expanded={isBasketOpen}
+            aria-controls="basket-sidebar"
             aria-label={`Open basket, ${basketCount} ${basketCount === 1 ? 'item' : 'items'}, subtotal ${formatCurrency(basketSubtotalCents)}`}
           >
             <span className={styles.basketIcon} aria-hidden="true">
@@ -84,6 +94,7 @@ export function Header({
                 />
               </svg>
             </span>
+            <span className={styles.basketLabel}>Basket</span>
             <span className={styles.basketMeta}>
               <span className={styles.basketCount}>{basketCount}</span>
               <span className={styles.basketTotal}>
