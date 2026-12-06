@@ -43,3 +43,24 @@ podman compose up --build
 go vet ./...
 go test ./...
 ```
+
+---
+
+## 3. Manual Responsive & Keyboard Accessibility Checklist
+
+Use this checklist when verifying UI changes in Chrome DevTools across `320px`, `768px`, and `1280px` viewports:
+
+1. **Mobile (`320px × 800px`):**
+   - `document.documentElement.scrollWidth <= window.innerWidth` on both `Home` and `Browse groceries` (`?view=catalog`).
+   - Header (`FreshLoop`, `Home` / `Browse groceries`, basket button) wraps cleanly without clipping or overlap.
+   - All interactive tap targets measure `>= 44×44px` (nav buttons, banner CTA, category pills, product Add/`QuantityStepper` buttons, catalog filters, `MobileBasketBar`, `BasketDrawer`, and `CheckoutModal`).
+   - Basket starts hidden, `MobileBasketBar` is visible, adding items updates count/subtotal, and `BasketDrawer` opens/closes cleanly.
+2. **Tablet (`768px × 1024px`):**
+   - Zero horizontal overflow on both views; row banner, 2-column shelves, 4-column catalog filter bar, and 3-column catalog grid align cleanly without cramped controls.
+3. **Desktop (`1280px × 900px`):**
+   - Zero horizontal overflow; single-row header (`FreshLoop` | `Home`, `Browse groceries` | `Basket`), `MobileBasketBar` hidden, 4-column shelves & catalog grid, right-hand slide-over `BasketDrawer` sidebar, and complete checkout handoff (`Proceed to checkout` -> `Confirm order` -> `Order reference:` -> `Start new order`).
+   - URL `?audience=frequent_shopper` and `?audience=student` update personalized sections while preserving `localStorage` basket state.
+4. **Keyboard & Accessibility Semantics (`320px` and `1280px`):**
+   - `Tab` from top reveals `Skip to storefront content` and focuses `<main id="main-content">`; `:focus-visible` outlines remain visible with zero keyboard traps.
+   - Opening `BasketDrawer` or `CheckoutModal` moves focus inside the dialog, traps `Tab` / `Shift+Tab`, closes on `Escape`, and restores focus to the trigger.
+   - Landmarks (`header`, `nav`, `main`, `footer`), single `<h1>` per active view, `aria-current="page"`, and `aria-live` updates work with zero console errors.

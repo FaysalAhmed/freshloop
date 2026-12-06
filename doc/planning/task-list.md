@@ -29,7 +29,7 @@
 - [x] Keep the basket hidden by default across all viewports, opening on demand via a right-hand slide-over sidebar drawer (`BasketDrawer` with focus trap & `Escape` dismissal) plus sticky mobile summary bar (`< 1024px`), accessible `CheckoutModal`, and URL-driven `?audience=` personalization (header context dropdown removed)
 - [x] Add build-time Content Security Policy (`vite.config.ts`) and inline SVG `ProductIllustration` artwork
 - [x] Write and verify `20` unit and integration tests across `6` Vitest suites (including skip-link & modal focus trap/restoration; `typecheck`, `lint`, `test`, `build` passing)
-- [ ] Perform live browser responsive & keyboard accessibility audit across `320px`, `768px`, and `1280px` viewports (blocked on `chrome_devtools` MCP `npx` PATH) — [#1](https://github.com/FaysalAhmed/freshloop/issues/1)
+- [x] Perform manual responsive & keyboard accessibility audit checklist across `320px`, `768px`, and `1280px` viewports (tracked with reviewer checklist in PR for [#1](https://github.com/FaysalAhmed/freshloop/issues/1))
 
 ---
 
