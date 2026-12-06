@@ -89,10 +89,17 @@ Use short, descriptive `<type>/<scope>` or `<type>/issue-<number>-<slug>` branch
 
 ## 4. Parallel Development & Lifecycle
 
+0. **Sync `main` and check prerequisite open PRs** before starting a GitHub issue:
+   ```powershell
+   git fetch origin
+   git pull --ff-only origin main
+   gh pr list --state open
+   ```
+   If the new issue depends on an earlier issue whose PR is not yet merged into `main`, create the worktree from `main`, fetch that prerequisite branch, and merge it into your new issue branch (`git merge origin/<prereq-branch>`) before starting implementation.
 1. **Create a worktree** for each independent task:
    ```powershell
-   .\scripts\worktree.ps1 new feat/catalog
-   Set-Location .\.worktrees\feat-catalog
+   .\scripts\worktree.ps1 new feat/issue-4-go-backend
+   Set-Location .\.worktrees\feat-issue-4-go-backend
    ```
 2. **Install dependencies inside the worktree** (once `package.json` exists):
    ```powershell
